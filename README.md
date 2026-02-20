@@ -2,13 +2,27 @@
 This repo builds two different files and communicates from one to another
 via shared memmory (IPC) using Lock-Free Ring Buffers
 
-- Build with cmake run: 
-cmake -B build 
+## List available presets
+### List configure presets
+cmake --list-presets
 
-- To compile:
-cmake --build build 
+### List build presets
+cmake --build --list-presets
 
-- To run:
+### List test presets
+ctest --list-presets
+
+## Using presets
+### Configure
+cmake --preset debug
+
+### Build
+cmake --build --preset build-debug
+
+### Test
+ctest --preset test-debug
+
+## To run:
 ./build/<ExeName>
 
 ### Usage of the program so far
