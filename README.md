@@ -44,6 +44,6 @@ Currently the WriteMemory program will overwrite any things in the shared memory
 block (given a new message to write to the block)
 
 Here is the process to create shared memory (the names suck)
-"buffer" -> *ftok* -> key_t key 
-key -> *shmget* -> block_id
-block_id -> *shmad* -> ptr
+- "buffer" -> *ftok* -> key_t key 
+- key -> *shmget* -> block_id
+- block_id -> *shmad* -> ptr

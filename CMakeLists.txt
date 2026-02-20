@@ -34,19 +34,36 @@ target_sources(SharedMemory
     shared_memory.hpp 
 )
 
+add_library(Producer INTERFACE)
+
+target_sources(Producer
+    INTERFACE
+      producer.hpp
+)
+
+add_library(Consumer INTERFACE)
+
+target_sources(Consumer
+    INTERFACE
+      consumer.hpp
+)
+
+
 target_link_libraries(WriteMemory
   PRIVATE
+    Producer
     SharedMemory
 )
 
 
 target_link_libraries(ReadMemory
   PRIVATE
+    Consumer
     SharedMemory
 )
 
 
 target_link_libraries(DestroyMemory
-  PRIVATE
+ PRIVATE
     SharedMemory
 )

@@ -1,26 +1,33 @@
 #include <iostream>
 #include <string>
+#include <thread>
+#include <chrono>
 
 #include "shared_memory.hpp"
+#include "producer.hpp"
 
 int main() {
   // Create and write to memory 
-  char *block = attach_memory_block(FILENAME, BLOCK_SIZE);
-  if (block == NULL) {
-    std::cerr << "ERROR: Could not attach to the block\n";
-    return -1;
+  try {
+    Producer<int> producer(FILENAME, 1024);
+        
+    std::cout << "Producer Size: " << producer.size_approx() << std::endl;
+
+    for (int i = 0; i < 100; i++) {
+        while (!producer.enqueue(i)) {
+            std::cerr << "FAILED TO ENQUEUE" << std::flush;
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+    }
+
+    std::cout << "Producer Size: " << producer.size_approx() << std::endl;
+    
+    std::cout << "Press enter to shutdown producer..." << std::endl;
+    std::cin.get();
+      
+  } catch (std::exception& e) {
+      std::cerr << "Producer error: " << e.what() << std::endl;
   }
-
-  // Capture Message
-  std::cout << "Enter Message to be shared to other file: ";
-  std::string message; 
-  std::getline(std::cin, message);
-
-  // Write the message to the block
-  std::cout << "Your Message: " << message << '\n';
-  strncpy(block, message.c_str(), BLOCK_SIZE);
-
-  detach_memory_block(block);
-
+  
   return 0;
 }

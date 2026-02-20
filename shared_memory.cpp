@@ -23,7 +23,7 @@ static int get_shared_block(const char* filename, int block_size) {
 }
 
 // Attaches existing memory block or creates a new one
-char * attach_memory_block(const char *filename, int block_size) {
+void* attach_memory_block(const char* filename, int block_size) {
   int shared_block_id = get_shared_block(filename, block_size);
 
   if (shared_block_id == IPC_RESULT_ERROR) {
@@ -31,22 +31,23 @@ char * attach_memory_block(const char *filename, int block_size) {
     return NULL;
   }
 
-  void *shmaddr = shmat(shared_block_id, NULL, 0);
+  void* shmaddr = shmat(shared_block_id, NULL, 0);
   if (shmaddr == (void*) IPC_RESULT_ERROR) {
     std::cerr << "Could not get address for shared memory\n";
     return NULL;
   }
-  char* data = static_cast<char*>(shmaddr);
-  return data;
+  // type cast to char -> deprecated
+  //char* data = static_cast<char*>(shmaddr);
+  return shmaddr;
 }
 
 // Removes memory block from the process 
-bool detach_memory_block(char *block) {
+bool detach_memory_block(void* block) {
   return (shmdt(block) != IPC_RESULT_ERROR);
 }
 
 // Removes the memory block entirely
-bool remove_memory_block(const char *filename) {
+bool remove_memory_block(const char* filename) {
   int shared_block_id = get_shared_block(filename, 0);
 
   if (shared_block_id == IPC_RESULT_ERROR) {

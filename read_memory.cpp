@@ -1,17 +1,21 @@
 #include <iostream>
+#include <thread>
+#include <chrono>
 
 #include "shared_memory.hpp"
+#include "consumer.hpp"
 
 int main() {
-  char *block = attach_memory_block(FILENAME, BLOCK_SIZE);
-  if (block == NULL) {
-    std::cerr << "ERROR: Could not connect to memory block\n";
-    return -1;
-  }
+    Consumer<int> consumer(FILENAME, 1024);
 
-  std::cout << "Contents of block: " << block << '\n';
+    int item;
+    while(true) {
+        if (consumer.dequeue(item)) {
+            std::cout << "Item: " << item << "\n";
+        } else {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+    }
 
-  detach_memory_block(block);
-
-  return 0;
+    return 0;
 }
